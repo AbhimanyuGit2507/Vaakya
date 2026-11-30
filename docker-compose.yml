@@ -1,13 +1,19 @@
 services:
   vaakya:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vaakya:latest
     container_name: vaakya
     ports:
       - "3000:3000"
     volumes:
-      - ./data:/app/data
+      - vaakya_data:/app/data
     environment:
       - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - VAAKYA_DATA_DIR=/app/data
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
@@ -24,3 +30,6 @@ services:
       retries: 3
       start_period: 15s
     restart: unless-stopped
+
+volumes:
+  vaakya_data:

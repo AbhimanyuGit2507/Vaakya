@@ -1,11 +1,13 @@
 node_modules
 .next
 .git
+.vercel
+.vscode
 .env
 .env.*
 !.env.example
-data/db.json
-data/*.tmp
+data/*
+!data/.gitkeep
 *.log
 tsconfig.tsbuildinfo
-
+vaakya-mitthu-project-report.md
