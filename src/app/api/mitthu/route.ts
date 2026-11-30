@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
             model: "sarvam-105b-conversations",
             messages,
             temperature: 0.6,
-            max_tokens: 450,
+            max_tokens: 700,
             response_format: { type: "json_object" },
           }),
         }
