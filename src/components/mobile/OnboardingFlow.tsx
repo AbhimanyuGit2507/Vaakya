@@ -87,9 +87,15 @@ export function OnboardingFlow({
   const displayName = cleanName || "Friend";
 
   const turnOpts: VoiceTurnOptions = {
-    mode: "onboarding",
+    mode: mitthuReply ? "quick" : "onboarding",
     track,
     profile,
+    history: mitthuReply
+      ? [
+          { role: "user", content: userGreeting || "Namaste Mitthu!" },
+          { role: "assistant", content: mitthuReply.replyText },
+        ]
+      : [],
     onTranscript: (t, sa) => {
       setUserGreeting(t);
       if (sa) setSpeechAnalysis(sa);

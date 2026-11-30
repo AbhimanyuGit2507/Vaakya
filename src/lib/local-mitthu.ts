@@ -295,8 +295,8 @@ export function runLocalMitthu(
   const userTrimmed = req.userText.trim();
   const nameCall = req.userName?.trim() || "Dost";
 
-  // 1. Onboarding greeting across ALL 10 tracks
-  if (req.mode === "onboarding") {
+  // 1. Onboarding greeting only on the very first turn
+  if (req.mode === "onboarding" && (!req.history || req.history.length === 0)) {
     const enGreet = `Hi Mitthu! My name is ${nameCall} and I am excited to speak today!`;
     return {
       ok: true,

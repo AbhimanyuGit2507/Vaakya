@@ -549,9 +549,9 @@ export function useVoiceEngine({
           autoLoopTimerRef.current = setTimeout(() => {
             if (mountedRef.current && autoLoopRef.current) {
               playChime();
-              void startListeningRef.current(opts);
+              void startListeningRef.current(activeTurnOptsRef.current ?? opts);
             }
-          }, 600);
+          }, 700);
         }
 
         return mitthu;
