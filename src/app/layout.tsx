@@ -68,9 +68,9 @@ const notoMalayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
-  title: "Vaakya — Voice-First Bilingual Coach for India",
+  title: "Vaakya — Learning Indic Languages the Right Way",
   description:
-    "Speak English, Hindi, Bengali, Marathi, Telugu & Tamil with zero fear. Voice-first spoken language coaching with Mitthu across Sarvam AI, Groq, Gemini, Edge Neural TTS, and real-time voice delivery analysis.",
+    "Inclusive, voice-first bilingual speaking coach for school children, college students, and everyday workers across India. Practice and evaluate Hindi, Bengali, Marathi, Telugu, Tamil & English aloud with Mitthu—zero fear, zero shame.",
 };
 
 export const viewport: Viewport = {

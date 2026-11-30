@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Mic,
-  Cpu,
   Volume2,
   Zap,
   BookOpen,
@@ -14,8 +13,12 @@ import {
   BarChart3,
   Sparkles,
   CheckCircle2,
-  ShieldCheck,
+  HeartHandshake,
   Globe,
+  GraduationCap,
+  Briefcase,
+  Users,
+  Award,
 } from "lucide-react";
 import { MitthuMascot } from "@/components/MitthuMascot";
 import {
@@ -24,69 +27,116 @@ import {
   LEARNER_PROFILES,
   UPCOMING_LANGUAGES,
 } from "@/lib/languages";
-import type { HealthResponse, LearnerProfile } from "@/lib/types";
+import type { LearnerProfile } from "@/lib/types";
 
 const MODULE_CARDS = [
   {
-    title: "Top 5 Indian Languages",
-    desc: "Learn English from Hindi, Bengali, Marathi, Telugu, or Tamil—or flip direction to speak any of the 5.",
+    title: "Two-Way Regional Paths",
+    desc: "Learn English starting from Hindi, Bengali, Marathi, Telugu, or Tamil—or switch direction anytime to learn an Indian language from English.",
     Icon: Sparkles,
-    badge: "Bidirectional",
+    badge: "Both Ways",
     color: "text-[#D96B07] bg-[#FFF7ED] border-[#FF8A1E]/40",
   },
   {
-    title: "Real-Time Delivery Coach",
-    desc: "Measures tone/pitch, speed (WPM), speaking rhythm, and word pronunciation clarity even in zero-key mode.",
+    title: "Instant Speaking Evaluation",
+    desc: "Get encouraging, easy-to-read feedback on your confidence tone, speaking pace, natural rhythm, and word pronunciation clarity after every line.",
     Icon: Zap,
-    badge: "Mic + DSP",
+    badge: "Clarity & Pace",
     color: "text-[#D96B07] bg-[#FFF7ED] border-[#FF8A1E]/40",
   },
   {
-    title: "Deep Practice Roleplays",
-    desc: "Profile-tailored stories & real Indian calls with Gentle Echo cards and 0.8× slow replay.",
+    title: "Real-Life School & Work Roleplays",
+    desc: "Rehearse classroom answers, interview intros, boss leave requests, doctor visits, and delivery calls before facing them in real life.",
     Icon: BookOpen,
-    badge: "Zero Shame",
+    badge: "Real Situations",
     color: "text-[#14844A] bg-[#DCFCE7] border-[#A7F3D0]",
   },
   {
-    title: "3-Format Spoken Quiz",
-    desc: "Say It Another Way, Complete Aloud, and Rapid-Fire oral drills graded on meaning & clarity.",
+    title: "Playful Oral Challenges",
+    desc: "Say sentences your own way, finish phrases out loud, and build quick speaking reflexes—evaluated on meaning, never textbook perfection.",
     Icon: HelpCircle,
-    badge: "Oral Grading",
+    badge: "Speak to Pass",
     color: "text-[#CA8A04] bg-[#FEF9C3] border-[#FACC15]",
   },
   {
-    title: "Live Voice Bridge",
-    desc: "Instant bidirectional EN ⇄ HI/BN/MR/TE/TA voice bridge with script transliteration & saved audio.",
+    title: "Everyday Voice Bridge",
+    desc: "Speak naturally in your mother tongue and hear polite, natural phrasing in the language you need—ready to replay clearly when someone calls.",
     Icon: ArrowLeftRight,
-    badge: "10 Tracks",
+    badge: "Daily Helper",
     color: "text-[#14844A] bg-[#DCFCE7] border-[#A7F3D0]",
   },
   {
-    title: "Code-Mix & Phrasebook",
-    desc: "Track your target-language ratio climb over sessions and replay saved phrases anytime.",
+    title: "Growth Tracker & Phrasebook",
+    desc: "Watch your comfort in speaking full target-language sentences grow each week and replay saved phrases at 1.0× normal or 0.8× slow speed.",
     Icon: BarChart3,
-    badge: "Persisted",
+    badge: "Your Progress",
     color: "text-[#CC3B58] bg-[#FFF1F4] border-[#F45D7B]/50",
   },
 ];
 
+const INCLUSION_SPOTLIGHTS = [
+  {
+    audience: "School Children",
+    ageTag: "Ages 6–13",
+    title: "Speak in Class Without Stage Fear",
+    desc: "Helps students from regional-medium homes gain joy and fluency through story adventures, gentle pronunciation hints, and zero red-ink shaming.",
+    skillCheck: "Evaluates word clarity & reading smoothness aloud",
+    Icon: GraduationCap,
+    pillBg: "bg-[#FFF7ED] text-[#D96B07] border-[#FF8A1E]/40",
+  },
+  {
+    audience: "College & First-Job Youth",
+    ageTag: "Ages 14–22",
+    title: "Ace Interviews & Viva Explanations",
+    desc: "Practice introducing your projects, clarifying viva questions politely, and speaking steadily without freezing mid-sentence.",
+    skillCheck: "Evaluates speaking speed (WPM), pauses & confidence",
+    Icon: Award,
+    pillBg: "bg-[#DCFCE7] text-[#14844A] border-[#1CB063]/40",
+  },
+  {
+    audience: "Workers, Artisans & Staff",
+    ageTag: "Daily Work",
+    title: "Handle Calls, Clients & Supervisors Easily",
+    desc: "Designed for delivery partners, technicians, nurses, shopkeepers, and office teams practicing 3-minute polite work calls on breaks.",
+    skillCheck: "Evaluates politeness, clarity & practical call readiness",
+    Icon: Briefcase,
+    pillBg: "bg-[#FEF9C3] text-[#CA8A04] border-[#FACC15]",
+  },
+  {
+    audience: "Families & City Movers",
+    ageTag: "Across States",
+    title: "Connect Warmly in a New City",
+    desc: "Moving to Bengaluru, Pune, Chennai, Kolkata, or Delhi? Switch direction anytime to speak respectful Hindi, Bengali, Marathi, Telugu, or Tamil.",
+    skillCheck: "Builds conversational comfort with 0.8× slow voice guides",
+    Icon: Users,
+    pillBg: "bg-[#FFF1F4] text-[#CC3B58] border-[#F45D7B]/40",
+  },
+];
+
+const EVALUATION_PILLARS = [
+  {
+    label: "Tone & Confidence",
+    detail: "Encourages steady, expressive delivery instead of quiet hesitation.",
+    scoreSample: "Warm & Expressive",
+  },
+  {
+    label: "Speaking Speed",
+    detail: "Spots if you are rushing from nerves and guides an easy natural pace.",
+    scoreSample: "Steady 124 WPM",
+  },
+  {
+    label: "Flow & Rhythm",
+    detail: "Tracks mid-sentence pauses so everyday lines roll off smoothly.",
+    scoreSample: "Rhythm 88%",
+  },
+  {
+    label: "Word Clarity",
+    detail: "Highlights which exact words to hear again slowly at 0.8× speed.",
+    scoreSample: "Clarity 91%",
+  },
+];
+
 export function LandingPage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-
-  useEffect(() => {
-    fetch("/api/health", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d: HealthResponse) => setHealth(d))
-      .catch(() => {});
-  }, []);
-
-  const anyCloud = Boolean(
-    health?.providers.sarvam.configured ||
-      health?.providers.groq.configured ||
-      health?.providers.gemini.configured
-  );
-
   return (
     <div className="min-h-screen bg-[#FFFDF7] text-[#0F3D3A] flex flex-col">
       {/* Top Navbar */}
@@ -109,16 +159,16 @@ export function LandingPage() {
 
           <nav className="hidden md:flex items-center gap-6 font-display text-sm font-semibold text-[#4B6B68]">
             <a
-              href="#profiles"
+              href="#inclusive-education"
               className="hover:text-[#0F3D3A] transition-colors"
             >
-              Profiles
+              Who It Helps
             </a>
             <a
-              href="#features"
+              href="#practice"
               className="hover:text-[#0F3D3A] transition-colors"
             >
-              Features
+              Skill Evaluation
             </a>
             <a
               href="#how-it-works"
@@ -127,34 +177,24 @@ export function LandingPage() {
               How It Works
             </a>
             <a
-              href="#voice-stack"
+              href="#languages"
               className="hover:text-[#0F3D3A] transition-colors"
             >
-              Voice Stack
+              Languages
             </a>
           </nav>
 
           <div className="flex items-center gap-3">
-            <span
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display text-xs font-semibold border-2 ${
-                anyCloud
-                  ? "bg-[#DCFCE7] border-[#1CB063] text-[#14844A]"
-                  : "bg-[#DCFCE7] border-[#A7F3D0] text-[#0F3D3A]"
-              }`}
-            >
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display text-xs font-semibold border-2 bg-[#DCFCE7] border-[#1CB063] text-[#14844A]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#1CB063] animate-pulse" />
-              {health
-                ? anyCloud
-                  ? "Voice Stack Ready"
-                  : "Zero-Key Fallback Active"
-                : "Checking Engine..."}
+              Mitthu Is Listening & Ready
             </span>
 
             <Link
               href="/app"
               className="btn-vaakya-primary !py-2.5 !px-5 !rounded-full text-sm inline-flex items-center gap-1.5"
             >
-              <span>Launch App</span>
+              <span>Start Speaking</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -166,9 +206,9 @@ export function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-10 items-center">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DCFCE7] border-2 border-[#A7F3D0] font-display text-xs font-semibold text-[#14844A]">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF8A1E]" />
-              <span>Voice-First · Code-Mix Friendly · Built for India</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#DCFCE7] border-2 border-[#1CB063] font-display text-xs sm:text-sm font-bold text-[#14844A]">
+              <Sparkles className="w-4 h-4 text-[#FF8A1E]" />
+              <span>Learning Indic Languages the Right Way</span>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#0F3D3A] leading-[1.12]">
@@ -177,10 +217,13 @@ export function LandingPage() {
             </h1>
 
             <p className="text-base sm:text-lg font-semibold text-[#4B6B68] leading-relaxed max-w-xl">
-              Meet <strong className="text-[#0F3D3A]">Mitthu</strong>, your
-              warm AI parrot voice tutor for English ↔ Hindi, Bengali, Marathi,
-              Telugu & Tamil. Real-time coaching on meaning, tone, pace, rhythm,
-              and pronunciation—zero shaming.
+              Meet <strong className="text-[#0F3D3A]">Mitthu</strong>—an
+              inclusive spoken-language companion built so{" "}
+              <strong className="text-[#0F3D3A]">
+                school children, college students, and working professionals
+              </strong>{" "}
+              can practice and evaluate their Hindi, Bengali, Marathi, Telugu,
+              Tamil & English out loud, without judgment.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5">
@@ -188,23 +231,23 @@ export function LandingPage() {
                 href="/app"
                 className="btn-vaakya-saffron text-base inline-flex items-center gap-2"
               >
-                <span>Open Interactive App</span>
+                <span>Start Speaking with Mitthu</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="#voice-stack"
+                href="#inclusive-education"
                 className="btn-vaakya-ghost text-base inline-flex items-center gap-2"
               >
-                <span>Explore Architecture</span>
+                <span>See Who Vaakya Helps</span>
               </a>
             </div>
 
-            {/* Trust Badges */}
+            {/* Product-First Trust Badges */}
             <div className="flex flex-wrap gap-2.5 pt-1">
               {[
-                "5 Indic Languages ⇄ EN",
-                "Tone, Pace & Clarity DSP",
-                "Zero-Key Docker Ready",
+                "5 Indian Languages ⇄ English",
+                "Instant Speaking Evaluation",
+                "Inclusive for Schools & Workplaces",
               ].map((badge) => (
                 <span
                   key={badge}
@@ -223,10 +266,10 @@ export function LandingPage() {
               <div className="rounded-[30px] bg-[#FFFDF7] p-4 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] border border-[#1CB063] text-[#14844A] font-display text-[10px] font-bold">
-                    HI → EN · Gentle Echo
+                    Hindi → English · Work Call
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-[#FEF9C3] border border-[#FACC15] text-[#CA8A04] font-display text-[10px] font-bold">
-                    Code-Mix 68%
+                    Clarity 91%
                   </span>
                 </div>
 
@@ -237,7 +280,7 @@ export function LandingPage() {
                       Mitthu is coaching
                     </p>
                     <p className="text-[11px] font-semibold text-[#4B6B68]">
-                      Sarvam + Edge Neural TTS
+                      Natural Voice · 1.0× & 0.8× Slow Replay
                     </p>
                     <div className="flex items-center gap-1 mt-1.5 h-4">
                       {[10, 16, 12, 16, 9, 14].map((h, i) => (
@@ -254,11 +297,24 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Sample Hinglish Bubble */}
+                {/* Sample Bilingual Bubble */}
                 <div className="flex justify-end">
                   <div className="bg-[#FF8A1E] border-2 border-[#D96B07] border-b-[4px] text-white rounded-3xl rounded-tr-sm px-3.5 py-2 text-xs font-bold max-w-[88%]">
-                    “Mujhe kal urgent kaam hai, boss se leave chahiye.”
+                    “Sir, kal urgent family kaam hai, mujhe leave chahiye.”
                   </div>
+                </div>
+
+                {/* Delivery Evaluation Mini Strip */}
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#14844A] font-display text-[10px] font-bold">
+                    Steady 124 WPM
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#D96B07] font-display text-[10px] font-bold">
+                    Rhythm 88%
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#CA8A04] font-display text-[10px] font-bold">
+                    Warm & Polite
+                  </span>
                 </div>
 
                 {/* Mitthu Gentle Echo Bubble */}
@@ -270,7 +326,7 @@ export function LandingPage() {
                     “Could I please take leave tomorrow for an urgent matter?”
                   </p>
                   <p className="text-[11px] font-semibold text-[#4B6B68] indic-text">
-                    अरे वाह! बिल्कुल साफ़ कहा — try repeating it once aloud!
+                    बहुत बढ़िया! Clear & respectful — repeat once more at your natural pace!
                   </p>
                 </div>
 
@@ -279,7 +335,7 @@ export function LandingPage() {
                   className="btn-vaakya-primary w-full !py-2.5 !px-4 text-xs flex items-center justify-center gap-1.5"
                 >
                   <Mic className="w-3.5 h-3.5" />
-                  <span>Try Live inside Interactive Phone →</span>
+                  <span>Try Speaking Live with Mitthu →</span>
                 </Link>
               </div>
             </div>
@@ -287,24 +343,70 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3 Learner Profiles Strip */}
+      {/* Inclusive Education Spotlight */}
       <section
-        id="profiles"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-14 w-full"
+        id="inclusive-education"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-14 w-full space-y-10"
       >
-        <div className="text-center max-w-2xl mx-auto mb-9">
-          <span className="inline-block font-display text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#DCFCE7] border border-[#A7F3D0] text-[#14844A]">
-            Adaptive Personas
+        <div className="text-center max-w-3xl mx-auto space-y-2.5">
+          <span className="inline-block font-display text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-[#DCFCE7] border border-[#A7F3D0] text-[#14844A]">
+            Inclusive Language Education for All
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A] mt-2">
-            Tailored for Kids, Students & Working Adults
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A]">
+            Built for School Children, College Youth & Everyday Workers
           </h2>
-          <p className="text-sm font-semibold text-[#4B6B68] mt-2">
-            Mitthu shifts tone, vocabulary, and roleplay stories to match your
-            stage of life.
+          <p className="text-sm sm:text-base font-semibold text-[#4B6B68] leading-relaxed">
+            Real confidence shouldn&apos;t belong only to expensive city schools.
+            Vaakya lets every learner start in the mother tongue they already
+            think in—and step-by-step evaluate and strengthen their real spoken
+            skills.
           </p>
         </div>
 
+        {/* 4 Real-World Inclusion Cards */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {INCLUSION_SPOTLIGHTS.map(
+            ({ audience, ageTag, title, desc, skillCheck, Icon, pillBg }) => (
+              <div
+                key={audience}
+                className="bg-white rounded-3xl border-2 border-[#E3ECE7] border-b-[5px] p-5 flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`w-10 h-10 rounded-2xl border-2 flex items-center justify-center ${pillBg}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className="font-display text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FFFDF7] border border-[#E3ECE7] text-[#4B6B68]">
+                      {ageTag}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="font-display text-xs font-bold uppercase tracking-wider text-[#14844A]">
+                      {audience}
+                    </div>
+                    <h3 className="font-display text-base font-bold text-[#0F3D3A] mt-0.5 leading-snug">
+                      {title}
+                    </h3>
+                  </div>
+
+                  <p className="text-xs sm:text-sm font-semibold text-[#4B6B68] leading-relaxed">
+                    {desc}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7] px-3 py-2 text-[11px] font-bold text-[#0F3D3A] flex items-start gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1CB063] shrink-0 mt-0.5" />
+                  <span>{skillCheck}</span>
+                </div>
+              </div>
+            )
+          )}
+        </div>
+
+        {/* Sample Adaptive Conversations by Life Stage */}
         <div className="grid md:grid-cols-3 gap-5">
           {(["kid", "student", "adult"] as LearnerProfile[]).map((key) => {
             const p = LEARNER_PROFILES[key];
@@ -326,7 +428,7 @@ export function LandingPage() {
                     </span>
                   </div>
                   <p className="font-display text-xs font-semibold text-[#14844A] mt-1">
-                    Persona: {p.mitthuPersona}
+                    Coaching Style: {p.mitthuPersona}
                   </p>
                   <p className="text-sm font-semibold text-[#4B6B68] mt-2">
                     {p.tagline}
@@ -357,21 +459,48 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 6 Voice-First Modules Grid */}
+      {/* Skill Evaluation & Voice-First Practice Modules */}
       <section
-        id="features"
+        id="practice"
         className="bg-white border-y-2 border-[#E3ECE7] py-14"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="inline-block font-display text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FF8A1E]/40 text-[#D96B07]">
-              6 Voice-First Modules
+              Learn & Evaluate Your Skills
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A] mt-2">
-              Every Screen Designed for Speaking, Not Typing
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A]">
+              Designed for Speaking Out Loud—And Measuring Real Progress
             </h2>
+            <p className="text-sm font-semibold text-[#4B6B68]">
+              Every spoken reply gives clear, kind evaluation you can act on
+              immediately—no confusing grammar marks or silent memorization.
+            </p>
           </div>
 
+          {/* 4 Speaking Evaluation Metrics Strip */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {EVALUATION_PILLARS.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl bg-[#FFFDF7] border-2 border-[#1CB063]/35 border-b-[4px] p-4 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold text-[#0F3D3A]">
+                    {item.label}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#14844A] font-display text-[10px] font-bold shrink-0">
+                    {item.scoreSample}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* 6 Practice Experiences */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {MODULE_CARDS.map(({ title, desc, Icon, badge, color }) => (
               <div
@@ -405,196 +534,123 @@ export function LandingPage() {
         id="how-it-works"
         className="max-w-6xl mx-auto px-4 sm:px-6 py-12 w-full"
       >
-        <div className="rounded-3xl bg-[#1CB063] border-2 border-[#14844A] border-b-[6px] text-white p-6 sm:p-8 grid md:grid-cols-3 gap-6 items-center">
-          <div>
+        <div className="rounded-3xl bg-[#1CB063] border-2 border-[#14844A] border-b-[6px] text-white p-6 sm:p-8 space-y-6">
+          <div className="max-w-2xl">
             <span className="inline-block font-display text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#14844A]">
-              Gentle Echo Pedagogy
+              Learning Indic Languages the Right Way
             </span>
-            <h2 className="font-display text-2xl font-bold mt-2">
-              How Mitthu Builds Fluency
+            <h2 className="font-display text-2xl sm:text-3xl font-bold mt-2">
+              Three Gentle Steps from Hesitation to Natural Flow
             </h2>
           </div>
-          <div className="bg-white text-[#0F3D3A] rounded-2xl border-2 border-[#14844A] border-b-[4px] p-4 space-y-1">
-            <div className="font-display text-xs font-bold text-[#D96B07]">
-              1. Speak Hinglish Naturally
+
+          <div className="grid md:grid-cols-3 gap-5">
+            <div className="bg-white text-[#0F3D3A] rounded-2xl border-2 border-[#14844A] border-b-[4px] p-4 space-y-1.5">
+              <div className="font-display text-xs font-bold text-[#D96B07]">
+                1. Speak the Way India Really Talks
+              </div>
+              <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+                Mix Hindi, Bengali, Marathi, Telugu, or Tamil with English
+                freely. Never wait until your sentence is &ldquo;perfect&rdquo;
+                before hitting speak.
+              </p>
             </div>
-            <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
-              Mix Hindi & English effortlessly. Code-mix recognition captures
-              your real intent without forcing textbook grammar.
-            </p>
-          </div>
-          <div className="bg-white text-[#0F3D3A] rounded-2xl border-2 border-[#14844A] border-b-[4px] p-4 space-y-1">
-            <div className="font-display text-xs font-bold text-[#14844A]">
-              2. Hear Natural Echo + 0.8× Replay
+
+            <div className="bg-white text-[#0F3D3A] rounded-2xl border-2 border-[#14844A] border-b-[4px] p-4 space-y-1.5">
+              <div className="font-display text-xs font-bold text-[#14844A]">
+                2. Evaluate Clarity, Pace & Tone
+              </div>
+              <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+                See immediately how steady your pace, pauses, and clarity
+                sounded—alongside a natural, polite version you can trust in real
+                calls.
+              </p>
             </div>
-            <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
-              Mitthu praises your clarity, echoes the natural phrase aloud, and
-              lets you save & replay at normal or slow speed.
-            </p>
+
+            <div className="bg-white text-[#0F3D3A] rounded-2xl border-2 border-[#14844A] border-b-[4px] p-4 space-y-1.5">
+              <div className="font-display text-xs font-bold text-[#0F3D3A]">
+                3. Listen Slowly & Keep It Forever
+              </div>
+              <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+                Tap <Volume2 className="inline w-3.5 h-3.5 text-[#1CB063]" />{" "}
+                0.8× slow voice or 1.0× natural voice, repeat aloud once, and
+                save useful everyday phrases into your personal phrasebook.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Resilient 3-Layer Voice Stack Section */}
+      {/* Inclusive Access & Pan-India Language Strip (Replaced tech stack completely) */}
       <section
-        id="voice-stack"
+        id="languages"
         className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 w-full space-y-6"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span className="font-display text-xs font-bold uppercase tracking-wider text-[#14844A]">
-              Resilient Multi-Provider Waterfall
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A] mt-1">
-              Zero-Key Safe Architecture
-            </h2>
-            <p className="text-sm font-semibold text-[#4B6B68] mt-1">
-              India-first Sarvam AI leads, Groq & Gemini accelerate, and Edge
-              Neural TTS + Local Mitthu guarantee zero downtime.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {[
-              {
-                name: "Sarvam AI",
-                ok: health?.providers.sarvam.configured,
-                zeroKey: false,
-              },
-              {
-                name: "Groq",
-                ok: health?.providers.groq.configured,
-                zeroKey: false,
-              },
-              {
-                name: "Gemini",
-                ok: health?.providers.gemini.configured,
-                zeroKey: false,
-              },
-              { name: "Edge Neural TTS", ok: true, zeroKey: true },
-              { name: "Local Coach", ok: true, zeroKey: true },
-            ].map((p) => (
-              <span
-                key={p.name}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-display text-xs font-semibold border-2 ${
-                  p.ok
-                    ? "bg-[#DCFCE7] border-[#1CB063] text-[#14844A]"
-                    : "bg-white border-[#E3ECE7] text-[#4B6B68]"
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    p.ok ? "bg-[#1CB063]" : "bg-[#FACC15]"
-                  }`}
-                />
-                {p.name}:{" "}
-                {p.ok
-                  ? p.zeroKey
-                    ? "Zero-Key Ready"
-                    : "Configured"
-                  : "API key not set"}
-              </span>
-            ))}
-          </div>
+        <div className="max-w-2xl">
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-[#14844A]">
+            Accessible Education Without Barriers
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F3D3A] mt-1">
+            Respectful to Every Accent. Built for Everyday India.
+          </h2>
+          <p className="text-sm font-semibold text-[#4B6B68] mt-1">
+            Whether practiced in a school classroom, evening community center,
+            or on a 5-minute work break—your mother tongue is respected as a
+            strength, never a flaw.
+          </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-5">
-          {/* STT */}
-          <div className="card-vaakya space-y-3">
+          <div className="card-vaakya space-y-2.5">
             <div className="flex items-center gap-2.5">
               <span className="w-10 h-10 rounded-2xl bg-[#FFF7ED] border-2 border-[#FF8A1E]/40 text-[#D96B07] flex items-center justify-center">
-                <Mic className="w-5 h-5" />
+                <HeartHandshake className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
-                  1. Speech-to-Text
-                </h3>
-                <p className="text-[11px] font-bold text-[#4B6B68]">
-                  POST /api/stt
-                </p>
-              </div>
+              <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
+                Mother-Tongue First Dignity
+              </h3>
             </div>
-            <ol className="space-y-2 text-xs font-semibold">
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 1:</strong> Sarvam{" "}
-                <code>saaras:v4</code> (codemix + timings)
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 2:</strong> Groq{" "}
-                <code>whisper-large-v3-turbo</code> (word timings + logprob)
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#DCFCE7] border-2 border-[#1CB063]">
-                <strong className="text-[#14844A]">Tier 3 (Zero-Key):</strong>{" "}
-                Browser Web Speech + Web Audio DSP (Pitch/WPM/Rhythm)
-              </li>
-            </ol>
+            <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+              True bilingual confidence starts from what you already know. Learn
+              English from your home language—or learn Indian languages from
+              English with equal respect.
+            </p>
           </div>
 
-          {/* LLM */}
-          <div className="card-vaakya space-y-3">
+          <div className="card-vaakya space-y-2.5">
             <div className="flex items-center gap-2.5">
               <span className="w-10 h-10 rounded-2xl bg-[#DCFCE7] border-2 border-[#A7F3D0] text-[#14844A] flex items-center justify-center">
-                <Cpu className="w-5 h-5" />
+                <BarChart3 className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
-                  2. Mitthu Tutor LLM
-                </h3>
-                <p className="text-[11px] font-bold text-[#4B6B68]">
-                  POST /api/mitthu
-                </p>
-              </div>
+              <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
+                Actionable Skill Evaluation
+              </h3>
             </div>
-            <ol className="space-y-2 text-xs font-semibold">
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 1:</strong> Sarvam{" "}
-                <code>sarvam-105b-conversations</code>
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 2:</strong> Groq{" "}
-                <code>openai/gpt-oss-120b</code> → Gemini{" "}
-                <code>gemini-3.5-flash-lite</code>
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#DCFCE7] border-2 border-[#1CB063]">
-                <strong className="text-[#14844A]">Tier 3 (Zero-Key):</strong>{" "}
-                Local Deterministic Mitthu Coach
-              </li>
-            </ol>
+            <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+              Clear feedback on pace, pauses, pronunciation clarity, and target
+              vocabulary growth helps learners, parents, and mentors track real
+              spoken improvement.
+            </p>
           </div>
 
-          {/* TTS */}
-          <div className="card-vaakya space-y-3">
+          <div className="card-vaakya space-y-2.5">
             <div className="flex items-center gap-2.5">
               <span className="w-10 h-10 rounded-2xl bg-[#FEF9C3] border-2 border-[#FACC15] text-[#CA8A04] flex items-center justify-center">
-                <Volume2 className="w-5 h-5" />
+                <Mic className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
-                  3. Text-to-Speech
-                </h3>
-                <p className="text-[11px] font-bold text-[#4B6B68]">
-                  POST /api/tts
-                </p>
-              </div>
+              <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
+                Practice Anywhere, Voice or Text
+              </h3>
             </div>
-            <ol className="space-y-2 text-xs font-semibold">
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 1:</strong> Sarvam{" "}
-                <code>bulbul:v4-flash</code> (ishita_enhi_companion)
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#DCFCE7] border-2 border-[#1CB063]">
-                <strong className="text-[#14844A]">Tier 2 (Zero-Key):</strong>{" "}
-                Edge Neural TTS (Hindi, Bengali, Marathi, Telugu, Tamil & EN)
-              </li>
-              <li className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#E3ECE7]">
-                <strong className="text-[#0F3D3A]">Tier 3:</strong> Browser{" "}
-                <code>speechSynthesis</code>
-              </li>
-            </ol>
+            <p className="text-xs font-semibold text-[#4B6B68] leading-relaxed">
+              Speak hands-free on a quiet walk or type silently during a noisy
+              bus commute—every screen responds smoothly in natural spoken
+              audio.
+            </p>
           </div>
         </div>
 
-        {/* Active Top 5 Languages + Config-Driven Regional Expansion */}
+        {/* Active Top 5 Languages + Upcoming Indian Languages */}
         <div className="card-vaakya flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-11 h-11 rounded-2xl bg-[#DCFCE7] border-2 border-[#A7F3D0] text-[#14844A] flex items-center justify-center shrink-0">
@@ -602,11 +658,11 @@ export function LandingPage() {
             </span>
             <div>
               <h3 className="font-display text-sm font-bold text-[#0F3D3A]">
-                Top 5 Languages Active + Pan-India Config
+                5 Major Indian Languages Ready Both Ways — More Coming Soon
               </h3>
               <p className="text-xs font-semibold text-[#4B6B68]">
-                Active: Hindi, Bengali, Marathi, Telugu & Tamil ↔ English ·{" "}
-                <code>src/lib/languages.ts</code>
+                Learn English from your language, or speak Hindi, Bengali,
+                Marathi, Telugu & Tamil starting from English.
               </p>
             </div>
           </div>
@@ -639,21 +695,21 @@ export function LandingPage() {
       <section className="bg-[#0F3D3A] text-white py-12 border-t-4 border-[#1CB063]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1CB063]/20 border border-[#1CB063] font-display text-xs font-semibold text-[#DCFCE7]">
-            <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
-            <span>Single-Command Docker & Zero-Key Safe</span>
+            <Sparkles className="w-4 h-4 text-[#FACC15]" />
+            <span>Learning Indic Languages the Right Way</span>
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold">
-            Ready to speak with Mitthu?
+            Your Voice Belongs in Every Classroom & Workplace.
           </h2>
           <p className="text-sm font-semibold text-[#E3ECE7] max-w-lg mx-auto">
-            Launch the interactive Vaakya app on desktop or mobile—personalize
-            Mitthu with your name & age and start speaking right away.
+            Enter your name, pick your language, and speak your first real-world
+            sentence with Mitthu in under 30 seconds.
           </p>
           <Link
             href="/app"
             className="btn-vaakya-saffron text-base inline-flex items-center gap-2"
           >
-            <span>Launch Vaakya App</span>
+            <span>Start Speaking with Mitthu</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -671,8 +727,9 @@ export function LandingPage() {
           />
         </div>
         <p>
-          Vaakya · Voice-First Bilingual Coach for India · Next.js App Router +
-          Sarvam AI + Groq + Gemini + Edge Neural TTS
+          Vaakya — Learning Indic Languages the Right Way · Inclusive Spoken
+          Language Education for School Children, Students & Workers Across
+          India
         </p>
       </footer>
     </div>
