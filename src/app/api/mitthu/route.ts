@@ -116,55 +116,54 @@ export async function POST(request: NextRequest) {
     reasons.push("Sarvam API key not set");
   }
 
-  // Tier 2: Groq (openai/gpt-oss-120b -> llama-3.3-70b-versatile)
+  // Tier 2: Groq openai/gpt-oss-120b (~350ms fast structured JSON with low reasoning budget)
   if (groqKey) {
-    const groqModels = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
-    for (const modelName of groqModels) {
-      try {
-        const resp = await fetchWithTimeout(
-          "https://api.groq.com/openai/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${groqKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: modelName,
-              messages,
-              temperature: 0.6,
-              max_tokens: 450,
-              response_format: { type: "json_object" },
-            }),
-          }
-        );
-
-        if (resp.ok) {
-          const data = (await resp.json()) as {
-            choices?: Array<{ message?: { content?: string } }>;
-          };
-          const content = data.choices?.[0]?.message?.content ?? "";
-          const normalized = normalizeMitthuPayload(
-            content,
-            req,
-            "groq",
-            modelName,
-            Date.now() - started
-          );
-          if (normalized) {
-            return NextResponse.json(normalized, { status: 200 });
-          }
-          reasons.push(`Groq (${modelName}) invalid JSON`);
-        } else {
-          reasons.push(`Groq (${modelName}) HTTP ${resp.status}`);
+    const modelName = "openai/gpt-oss-120b";
+    try {
+      const resp = await fetchWithTimeout(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${groqKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages,
+            temperature: 0.55,
+            max_tokens: 1200,
+            reasoning_effort: "low",
+            response_format: { type: "json_object" },
+          }),
         }
-      } catch (err) {
-        reasons.push(
-          `Groq (${modelName}) error: ${
-            err instanceof Error ? err.message : "failed"
-          }`
+      );
+
+      if (resp.ok) {
+        const data = (await resp.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const content = data.choices?.[0]?.message?.content ?? "";
+        const normalized = normalizeMitthuPayload(
+          content,
+          req,
+          "groq",
+          modelName,
+          Date.now() - started
         );
+        if (normalized) {
+          return NextResponse.json(normalized, { status: 200 });
+        }
+        reasons.push(`Groq (${modelName}) invalid JSON`);
+      } else {
+        reasons.push(`Groq (${modelName}) HTTP ${resp.status}`);
       }
+    } catch (err) {
+      reasons.push(
+        `Groq (${modelName}) error: ${
+          err instanceof Error ? err.message : "failed"
+        }`
+      );
     }
   } else {
     reasons.push("Groq API key not set");

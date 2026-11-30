@@ -252,6 +252,8 @@ export function VaakyaMobileApp() {
           onChangeUserMeta={handleChangeUserMeta}
           voiceState={voice.state}
           audioUnlocked={voice.audioUnlocked}
+          micLangMode={voice.micLangMode}
+          onToggleMicLangMode={voice.toggleMicLangMode}
           onUnlockAudio={voice.unlockAudio}
           onSpeakText={voice.speakText}
           onToggleListening={voice.toggleListening}
@@ -281,6 +283,8 @@ export function VaakyaMobileApp() {
           onToggleAutoLoop={() => setAutoLoop((v) => !v)}
           voiceState={voice.state}
           audioUnlocked={voice.audioUnlocked}
+          micLangMode={voice.micLangMode}
+          onToggleMicLangMode={voice.toggleMicLangMode}
           interimTranscript={voice.interimTranscript}
           errorMessage={voice.errorMessage}
           onUnlockAudio={voice.unlockAudio}

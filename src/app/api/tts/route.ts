@@ -42,13 +42,11 @@ async function fetchWithTimeout(
   }
 }
 
-async function synthesizeEdgeTts(
+async function synthSingleEdgeSegment(
   text: string,
-  resolvedBcp47: string,
+  voice: string,
   pace: number
-): Promise<{ audioBase64: string; voice: string }> {
-  const { edgeVoice } = getVoiceForBcp47(resolvedBcp47);
-
+): Promise<Buffer> {
   const tts = new MsEdgeTTS({
     connectionTimeoutMs: 6000,
     synthesisTimeoutMs: 9000,
@@ -56,10 +54,10 @@ async function synthesizeEdgeTts(
 
   try {
     await tts.setMetadata(
-      edgeVoice,
+      voice,
       OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
     );
-    const { audioStream } = tts.toStream(escapeXml(text.slice(0, 1200)), {
+    const { audioStream } = tts.toStream(escapeXml(text), {
       rate: paceToEdgeRate(pace),
     });
 
@@ -72,13 +70,93 @@ async function synthesizeEdgeTts(
     if (buffer.length === 0) {
       throw new Error("Edge TTS produced empty buffer");
     }
-    return {
-      audioBase64: buffer.toString("base64"),
-      voice: edgeVoice,
-    };
+    return buffer;
   } finally {
     tts.close();
   }
+}
+
+interface SpeechSegment {
+  text: string;
+  bcp47: string;
+}
+
+/**
+ * Splits bilingual text into pure Indic-script runs vs English/Latin runs so
+ * each language clause is spoken by its own authentic Indian neural voice
+ * (e.g., hi-IN-SwaraNeural for Hindi + en-IN-NeerjaExpressiveNeural for English)
+ * and seamlessly concatenated into a single 24kHz 48kbps MP3 buffer.
+ */
+function splitIntoLanguageSegments(
+  input: string,
+  preferredIndic?: IndicLanguageId,
+  fallbackBcp47 = "en-IN"
+): SpeechSegment[] {
+  const cleaned = input.slice(0, 1200).trim();
+  if (!cleaned) return [];
+
+  const tokens = cleaned.split(/(\s+)/);
+  const segments: SpeechSegment[] = [];
+
+  for (const tok of tokens) {
+    if (!tok) continue;
+    const isWhitespace = /^\s+$/.test(tok);
+    const isPunctOrDigit = /^[\d.,?!:;'"()\-–—/%+*।]+$/.test(tok);
+
+    let tokLang: string;
+    if (isWhitespace || isPunctOrDigit) {
+      tokLang =
+        segments.length > 0 ? segments[segments.length - 1].bcp47 : fallbackBcp47;
+    } else {
+      const detected = detectIndicLanguageFromText(tok, preferredIndic);
+      tokLang = detected ? INDIC_LANGUAGES[detected].bcp47 : "en-IN";
+    }
+
+    if (segments.length > 0 && segments[segments.length - 1].bcp47 === tokLang) {
+      segments[segments.length - 1].text += tok;
+    } else {
+      segments.push({ text: tok, bcp47: tokLang });
+    }
+  }
+
+  return segments
+    .map((s) => ({ ...s, text: s.text.trim() }))
+    .filter((s) => s.text.length > 0 && /[a-zA-Z0-9\u0900-\u0CFF]/.test(s.text));
+}
+
+async function synthesizeEdgeTts(
+  text: string,
+  resolvedBcp47: string,
+  pace: number,
+  preferredIndic?: IndicLanguageId
+): Promise<{ audioBase64: string; voice: string }> {
+  const segments = splitIntoLanguageSegments(text, preferredIndic, resolvedBcp47);
+
+  if (segments.length <= 1) {
+    const singleBcp = segments[0]?.bcp47 ?? resolvedBcp47;
+    const { edgeVoice } = getVoiceForBcp47(singleBcp);
+    const buf = await synthSingleEdgeSegment(text.slice(0, 1200), edgeVoice, pace);
+    return {
+      audioBase64: buf.toString("base64"),
+      voice: edgeVoice,
+    };
+  }
+
+  // Synthesize each language-script segment concurrently with its native Neural voice
+  const voicesUsed: string[] = [];
+  const buffers = await Promise.all(
+    segments.map((seg) => {
+      const { edgeVoice } = getVoiceForBcp47(seg.bcp47);
+      if (!voicesUsed.includes(edgeVoice)) voicesUsed.push(edgeVoice);
+      return synthSingleEdgeSegment(seg.text, edgeVoice, pace);
+    })
+  );
+
+  const combined = Buffer.concat(buffers);
+  return {
+    audioBase64: combined.toString("base64"),
+    voice: voicesUsed.join(" + "),
+  };
 }
 
 async function trySarvamTts(
@@ -162,8 +240,13 @@ export async function POST(request: NextRequest) {
   const text = String(body.text ?? "").trim();
   const requestedLang = String(body.languageCode ?? "hi-IN").trim() || "hi-IN";
   const prefRaw = String(body.preferredIndicLang ?? "").trim();
-  const preferredIndic =
-    prefRaw && prefRaw in INDIC_LANGUAGES ? (prefRaw as IndicLanguageId) : undefined;
+  const reqPrefix = requestedLang.split("-")[0]?.toLowerCase() ?? "";
+  const preferredIndic: IndicLanguageId | undefined =
+    prefRaw && prefRaw in INDIC_LANGUAGES
+      ? (prefRaw as IndicLanguageId)
+      : reqPrefix in INDIC_LANGUAGES
+        ? (reqPrefix as IndicLanguageId)
+        : undefined;
 
   const resolvedBcp47 = detectBcp47FromText(text, requestedLang, preferredIndic);
   const { sarvamSpeaker } = getVoiceForBcp47(resolvedBcp47);
@@ -222,12 +305,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Tier 2: Edge Neural TTS across all 5 Indic languages + en-IN (zero-key neural)
+  // Tier 2: Multi-Voice Segmented Edge Neural TTS across all 5 Indic languages + en-IN
   try {
     const { audioBase64, voice } = await synthesizeEdgeTts(
       text,
       resolvedBcp47,
-      pace
+      pace,
+      preferredIndic
     );
     const res: TTSResponse = {
       ok: true,

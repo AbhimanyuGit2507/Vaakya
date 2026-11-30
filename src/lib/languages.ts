@@ -20,6 +20,9 @@ export interface IndicLanguagePack {
   sarvamSpeaker: string | null;
   helloWord: string;
   helloRoman: string;
+  culturalCity: string;
+  unit1Title: string;
+  unit2Title: string;
   welcomeSentence: string;
   welcomeRoman: string;
   praiseKid: string;
@@ -91,8 +94,11 @@ export const INDIC_LANGUAGES: Record<IndicLanguageId, IndicLanguagePack> = {
     sarvamSpeaker: "ishita_enhi_companion",
     helloWord: "नमस्ते",
     helloRoman: "Namaste",
+    culturalCity: "Delhi & Jaipur",
+    unit1Title: "Everyday Confidence & Calls",
+    unit2Title: "Delhi Metro, Office & Chai Stall",
     welcomeSentence:
-      "अरे वाह! आपकी आवाज़ सुनकर बहुत अच्छा लगा! चलिए बिना किसी झिझक के बोलते हैं।",
+      "अरे वाह! आपकी आवाज़ सुनकर बहुत अच्छा लगा। चलिए बिना झिझक बोलते हैं!",
     welcomeRoman:
       "Arre wah! Aapki awaaz sunkar bahut achha laga! Chaliye bina jhijhak bolte hain.",
     praiseKid: "शाबाश छोटे दोस्त! बहुत प्यारा बोला!",
@@ -117,8 +123,11 @@ export const INDIC_LANGUAGES: Record<IndicLanguageId, IndicLanguagePack> = {
     sarvamSpeaker: null,
     helloWord: "নমস্কার",
     helloRoman: "Nomoshkar",
+    culturalCity: "Kolkata & Howrah",
+    unit1Title: "Warm Greetings & Daily Flow",
+    unit2Title: "Park Street Café, Metro & Office",
     welcomeSentence:
-      "দারুণ! আপনার কণ্ঠ শুনে খুব ভালো লাগলো! চলুন ভয় ছাড়াই কথা বলা শুরু করি।",
+      "দারুণ! আপনার কণ্ঠ শুনে খুব ভালো লাগলো। চলুন ভয় ছাড়াই কথা শুরু করি!",
     welcomeRoman:
       "Darun! Apnar kontho shune khub bhalo laglo! Cholun bhoy chharai kotha shuru kori.",
     praiseKid: "বাহ দারুণ বন্ধু! খুব সুন্দর বলেছ!",
@@ -143,8 +152,11 @@ export const INDIC_LANGUAGES: Record<IndicLanguageId, IndicLanguagePack> = {
     sarvamSpeaker: null,
     helloWord: "नमस्कार",
     helloRoman: "Namaskar",
+    culturalCity: "Pune & Mumbai",
+    unit1Title: "Clear Everyday Speaking",
+    unit2Title: "Pune IT Park, Local Train & Market",
     welcomeSentence:
-      "अरे वा! तुमचा आवाज ऐकून खूप छान वाटले! चला आता बिनधास्त बोलायला सुरुवात करूया.",
+      "अरे वा! तुमचा आवाज ऐकून खूप छान वाटले. चला बिनधास्त बोलायला सुरुवात करूया!",
     welcomeRoman:
       "Arre wa! Tumcha aawaj aikun khup chhan watle! Chala bindhast bolayala suruwat karuya.",
     praiseKid: "शाब्बास मित्रा! खूप छान बोललास!",
@@ -169,8 +181,11 @@ export const INDIC_LANGUAGES: Record<IndicLanguageId, IndicLanguagePack> = {
     sarvamSpeaker: null,
     helloWord: "నమస్కారం",
     helloRoman: "Namaskaram",
+    culturalCity: "Hyderabad & Vizag",
+    unit1Title: "Confident Daily Conversations",
+    unit2Title: "Hitec City Standup, Tiffin & Travel",
     welcomeSentence:
-      "చాలా బాగుంది! మీ గొంతు వినడం చాలా సంతోషంగా ఉంది! భయం లేకుండా మాట్లాడదాం.",
+      "చాలా బాగుంది! మీ గొంతు వినడం చాలా సంతోషంగా ఉంది. భయం లేకుండా మాట్లాడదాం!",
     welcomeRoman:
       "Chala bagundi! Mee gonthu vinadam chala santhoshanga undi! Bhayam lekunda matladadam.",
     praiseKid: "భలే చెప్పావు నేస్తం! సూపర్!",
@@ -195,8 +210,11 @@ export const INDIC_LANGUAGES: Record<IndicLanguageId, IndicLanguagePack> = {
     sarvamSpeaker: null,
     helloWord: "வணக்கம்",
     helloRoman: "Vanakkam",
+    culturalCity: "Chennai & Madurai",
+    unit1Title: "Confident Everyday Speech",
+    unit2Title: "T. Nagar Shops, Filter Coffee & Express",
     welcomeSentence:
-      "அருமை! உங்கள் குரலைக் கேட்க மகிழ்ச்சியாக உள்ளது! தயக்கமின்றி பேசத் தொடங்கலாம்.",
+      "அருமை! உங்கள் குரலைக் கேட்க மகிழ்ச்சியாக உள்ளது. தயக்கமின்றி பேசத் தொடங்கலாம்!",
     welcomeRoman:
       "Arumai! Ungal kuralai ketka magizhchiyaaga ulladhu! Thayakkam indri pesalaam.",
     praiseKid: "சபாஷ் நண்பா! சூப்பரா பேசினே!",
@@ -248,11 +266,11 @@ function buildTrackConfig(
     sttHint: isToEnglish ? lang.bcp47 : "en-IN",
     ttsDefaultLang: lang.bcp47,
     ttsEdgeVoiceTarget: isToEnglish
-      ? "en-IN-NeerjaNeural"
+      ? "en-IN-NeerjaExpressiveNeural"
       : lang.edgeVoiceFemale,
     ttsEdgeVoiceNative: isToEnglish
       ? lang.edgeVoiceFemale
-      : "en-IN-NeerjaNeural",
+      : "en-IN-NeerjaExpressiveNeural",
     sampleGreeting: isToEnglish
       ? `${lang.helloRoman} dost! Main Mitthu hoon—let's speak with zero fear!`
       : `${lang.helloRoman} friend! I am Mitthu. Let's speak natural ${lang.name} step by step!`,
@@ -359,7 +377,7 @@ export function getVoiceForBcp47(languageCode: string): {
   }
   return {
     bcp47: "en-IN",
-    edgeVoice: "en-IN-NeerjaNeural",
+    edgeVoice: "en-IN-NeerjaExpressiveNeural",
     sarvamSpeaker: "ishita_enhi_companion",
     whisperCode: "en",
   };

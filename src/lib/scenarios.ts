@@ -83,7 +83,7 @@ const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
     category: "Story",
     conceptId: "kids-mango-story",
     enPromptToEn:
-      "Arre dost! The naughty monkey hid our golden mango! Tell me in English: Where should we look first—near the river or behind the big tree?",
+      "Hey explorer! The naughty monkey hid our golden mango! Tell me in English: Where should we look first—near the river or behind the big tree?",
     enSpokenToEn:
       "Hey friend! The naughty monkey hid our golden mango! Tell me in English: Where should we look first?",
     enHintToEn: "Try: 'My favorite fruit is mango—let's look near the river!'",

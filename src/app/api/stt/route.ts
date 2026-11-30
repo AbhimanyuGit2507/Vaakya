@@ -162,9 +162,19 @@ export async function POST(request: NextRequest) {
         groqForm.append("timestamp_granularities[]", "word");
         groqForm.append("timestamp_granularities[]", "segment");
 
-        if (language && language !== "unknown" && language !== "auto") {
+        if (
+          language &&
+          language !== "unknown" &&
+          language !== "auto" &&
+          mode !== "codemix"
+        ) {
           const voiceMeta = getVoiceForBcp47(language);
           groqForm.append("language", voiceMeta.whisperCode);
+        } else {
+          groqForm.append(
+            "prompt",
+            "Bilingual speaker in India speaking English and Indian languages naturally. Transcribe English words in English script."
+          );
         }
 
         const resp = await fetchWithTimeout(

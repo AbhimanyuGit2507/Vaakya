@@ -7,6 +7,7 @@ import {
   type AcousticFrame,
 } from "@/lib/audio-analysis";
 import {
+  INDIC_LANGUAGES,
   detectBcp47FromText,
   getTrackConfig,
   getTrackParts,
@@ -127,7 +128,22 @@ export function useVoiceEngine({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastSpeechAnalysis, setLastSpeechAnalysis] =
     useState<SpeechAnalysis | null>(null);
+  const [micLangOverride, setMicLangOverride] = useState<
+    "en" | "native" | null
+  >(null);
   const forceBrowserSttRef = useRef(false);
+
+  const { indicLangId, isToEnglish } = getTrackParts(track);
+  const micLangMode: "en" | "native" =
+    micLangOverride ?? (isToEnglish ? "en" : "native");
+  const resolvedSttBcp47 =
+    micLangMode === "en" ? "en-IN" : INDIC_LANGUAGES[indicLangId].bcp47;
+  const toggleMicLangMode = useCallback(() => {
+    setMicLangOverride((prev) => {
+      const cur = prev ?? (getTrackParts(track).isToEnglish ? "en" : "native");
+      return cur === "en" ? "native" : "en";
+    });
+  }, [track]);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
@@ -615,10 +631,12 @@ export function useVoiceEngine({
         }
       }
 
-      const trackCfg = getTrackConfig(opts.track);
       const rec = new SpeechRec();
       recognitionRef.current = rec;
-      rec.lang = trackCfg.sttHint;
+      rec.lang =
+        opts.mode === "translate"
+          ? getTrackConfig(opts.track).nativeBcp47
+          : resolvedSttBcp47;
       rec.interimResults = true;
       rec.continuous = false;
       rec.maxAlternatives = 3;
@@ -741,7 +759,7 @@ export function useVoiceEngine({
       setErrorMessage(null);
       rec.start();
     },
-    [runTurnWithText, stopDspAndStream, stopRecordingHardware]
+    [resolvedSttBcp47, runTurnWithText, stopDspAndStream, stopRecordingHardware]
   );
 
   const startListening = useCallback(
@@ -827,14 +845,13 @@ export function useVoiceEngine({
 
           if (mountedRef.current) setState("processing");
 
-          const trackCfg = getTrackConfig(opts.track);
           const fd = new FormData();
           fd.append(
             "audio",
             blob,
             blob.type.includes("mp4") ? "speech.mp4" : "speech.webm"
           );
-          fd.append("language", trackCfg.sttHint);
+          fd.append("language", "auto");
           fd.append("mode", "codemix");
           fd.append(
             "simulateZeroKey",
@@ -976,6 +993,8 @@ export function useVoiceEngine({
     interimTranscript,
     errorMessage,
     lastSpeechAnalysis,
+    micLangMode,
+    toggleMicLangMode,
     unlockAudio,
     startListening,
     stopListening,

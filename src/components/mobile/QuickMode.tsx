@@ -30,6 +30,8 @@ interface QuickModeProps {
   onToggleAutoLoop: () => void;
   voiceState: VoiceEngineState;
   audioUnlocked: boolean;
+  micLangMode: "en" | "native";
+  onToggleMicLangMode: () => void;
   interimTranscript: string;
   errorMessage: string | null;
   onUnlockAudio: () => Promise<void>;
@@ -52,6 +54,8 @@ export function QuickMode({
   onToggleAutoLoop,
   voiceState,
   audioUnlocked,
+  micLangMode,
+  onToggleMicLangMode,
   interimTranscript,
   errorMessage,
   onUnlockAudio,
@@ -187,14 +191,29 @@ export function QuickMode({
             type="button"
             onClick={onToggleAutoLoop}
             aria-pressed={autoLoop}
-            className={`min-h-[36px] px-3 rounded-full border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] font-display text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[36px] px-2.5 rounded-full border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] font-display text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
               autoLoop
                 ? "bg-[#DCFCE7] border-[#1CB063] text-[#14844A]"
                 : "bg-white border-[#E3ECE7] text-[#4B6B68]"
             }`}
           >
             <Repeat className="w-3.5 h-3.5" />
-            <span>Auto-Loop {autoLoop ? "ON" : "OFF"}</span>
+            <span>Auto {autoLoop ? "ON" : "OFF"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleMicLangMode}
+            title="Switch primary microphone speech script"
+            className={`min-h-[36px] px-2.5 rounded-full border-2 border-b-[3px] active:border-b-2 active:translate-y-[1px] font-display text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+              micLangMode === "en"
+                ? "bg-[#EEF7FF] border-[#7DD3FC] text-[#0369A1]"
+                : "bg-[#FFF7ED] border-[#FF8A1E] text-[#D96B07]"
+            }`}
+          >
+            <span>
+              🎙️ {micLangMode === "en" ? "English" : trackCfg.nativeLangName}
+            </span>
           </button>
         </div>
 

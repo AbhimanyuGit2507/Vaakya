@@ -15,7 +15,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { MitthuMascot } from "@/components/MitthuMascot";
-import { getTrackConfig } from "@/lib/languages";
+import { getTrackConfig, INDIC_LANGUAGES } from "@/lib/languages";
 import { DEEP_SCENARIOS } from "@/lib/scenarios";
 import type { LanguageTrack, LearnerProfile, ProgressStats } from "@/lib/types";
 
@@ -50,6 +50,7 @@ export function HomeHub({
   onNavigate,
 }: HomeHubProps) {
   const trackCfg = getTrackConfig(track);
+  const langPack = INDIC_LANGUAGES[trackCfg.indicLangId];
   const displayName = userName.trim() || "Friend";
 
   const todayMinutes = Math.max(
@@ -182,10 +183,10 @@ export function HomeHub({
         <div className="rounded-2xl bg-[#1CB063] border-2 border-[#14844A] border-b-[5px] text-white px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="font-display text-[10px] font-bold uppercase tracking-widest text-[#DCFCE7]">
-              Unit 1 · {trackCfg.label}
+              Unit 1 · {langPack.unit1Title} · {langPack.culturalCity}
             </span>
             <h1 className="font-display text-[15px] font-bold leading-snug">
-              Namaste, {displayName}! Speak With Zero Fear
+              {langPack.helloRoman}, {displayName}! Speak With Zero Fear
             </h1>
           </div>
           <button
@@ -272,6 +273,17 @@ export function HomeHub({
                     {node.subtitle}
                   </div>
                 </div>
+
+                {index === 1 && (
+                  <div className="mt-5 w-full max-w-[300px] rounded-2xl bg-[#FFF7ED] border-2 border-[#FF8A1E] border-b-[4px] px-3.5 py-2 text-center">
+                    <div className="font-display text-[10px] font-bold uppercase tracking-widest text-[#D96B07]">
+                      Unit 2 · {trackCfg.label}
+                    </div>
+                    <div className="font-display text-xs font-bold text-[#0F3D3A]">
+                      {langPack.unit2Title}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
