@@ -339,7 +339,7 @@ export function analyzeSpeechDelivery(input: SpeechAnalyzeInput): SpeechAnalysis
   const effectiveSec = Math.max(
     1.1,
     activeSpeechMs > 0 && hasDspFrames
-      ? Math.max(activeSpeechMs / 1000, wordCount * 0.25)
+      ? Math.max(activeSpeechMs / 1000, wordCount * 0.34)
       : rawDurationMs / 1000
   );
   const rawWpm = Math.round((wordCount / effectiveSec) * 60);
